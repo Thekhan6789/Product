@@ -1,0 +1,173 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>간단 로또 추첨기</title>
+  <style>
+    :root {
+      --bg1: #f6efe5;
+      --bg2: #d8e6f2;
+      --card: #ffffffcc;
+      --text: #1f2937;
+      --accent: #0f766e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      padding: 24px;
+    }
+
+    .wrap {
+      width: min(720px, 100%);
+      background: var(--card);
+      backdrop-filter: blur(6px);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 4vw, 36px);
+    }
+
+    p { margin: 0 0 20px; }
+
+    .balls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .ball {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: #111827;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+      animation: pop 250ms ease;
+    }
+
+    .bonus-label {
+      font-weight: 700;
+      margin-right: 2px;
+      color: #374151;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+    }
+
+    button:hover { filter: brightness(0.95); }
+
+    .info {
+      margin-top: 10px;
+      color: #4b5563;
+      font-size: 14px;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>로또 번호 추첨기</h1>
+    <p>버튼을 누르면 1~45 중 중복 없이 6개 + 보너스 번호를 추첨합니다.</p>
+
+    <section>
+      <div id="mainBalls" class="balls"></div>
+      <div class="balls">
+        <span class="bonus-label">보너스</span>
+        <div id="bonusBall"></div>
+      </div>
+      <div id="drawTime" class="info"></div>
+    </section>
+
+    <div class="controls">
+      <button id="drawBtn" type="button">번호 추첨하기</button>
+    </div>
+  </main>
+
+  <script>
+    const mainBallsEl = document.getElementById('mainBalls');
+    const bonusBallEl = document.getElementById('bonusBall');
+    const drawTimeEl = document.getElementById('drawTime');
+    const drawBtn = document.getElementById('drawBtn');
+
+    function colorByNumber(n) {
+      if (n <= 10) return '#facc15';
+      if (n <= 20) return '#60a5fa';
+      if (n <= 30) return '#fca5a5';
+      if (n <= 40) return '#c4b5fd';
+      return '#86efac';
+    }
+
+    function makeBall(n) {
+      const div = document.createElement('div');
+      div.className = 'ball';
+      div.textContent = n;
+      div.style.background = colorByNumber(n);
+      return div;
+    }
+
+    function pickLotto() {
+      const pool = Array.from({ length: 45 }, (_, i) => i + 1);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      const main = pool.slice(0, 6).sort((a, b) => a - b);
+      const bonus = pool[6];
+      return { main, bonus };
+    }
+
+    function draw() {
+      const { main, bonus } = pickLotto();
+      mainBallsEl.innerHTML = '';
+      bonusBallEl.innerHTML = '';
+
+      main.forEach((n) => mainBallsEl.appendChild(makeBall(n)));
+      bonusBallEl.appendChild(makeBall(bonus));
+
+      const now = new Date();
+      drawTimeEl.textContent = `추첨 시각: ${now.toLocaleString('ko-KR')}`;
+    }
+
+    drawBtn.addEventListener('click', draw);
+    draw();
+  </script>
+</body>
+</html>
